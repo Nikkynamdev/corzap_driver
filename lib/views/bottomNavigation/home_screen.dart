@@ -46,30 +46,42 @@ class _HomeScreenState extends State<HomeScreen> {
     // TODO: implement initState
 
     super.initState();
-    _loadData();
-    //  driverprofileController.toggleDriverStatus(
-    //   id: SessionManager.getDriverId().toString(),
-    // );
+
 
     ever(rideController.rideData, (data) {
+      print("ridedataaaaaaaaaaaaa${data}");
       if (data.isNotEmpty) {
         print("live ride screen open");
-        WidgetsBinding.instance.addPostFrameCallback((_) {
+
           CustomNavigator.push(
             context,
             LiveRide(),
             transition: TransitionType.fade,
           );
-        });
+
       }
     });
+    _loadData();
   }
 
   Future<void> _loadData() async {
     String driverId = SessionManager.getDriverId().toString();
 
     await driverprofileController.DriverProfile(driverId);
+
+    // ✅ Sync socket & location AFTER status is known
+    final socketCtrl = Get.find<SocketController>();
+    final locationCtrl = Get.find<LocationController>();
+
+    if (driverprofileController.driverStatus.value) {
+      socketCtrl.goOnline();
+      locationCtrl.startLocationStream();
+    } else {
+      socketCtrl.goOffline();
+      locationCtrl.stopLocationStream();
+    }
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -144,15 +156,16 @@ class _HomeScreenState extends State<HomeScreen> {
                     return InkWell(
                       onTap: () async {
                         final driverCtrl = driverprofileController;
-
-                        // Optimistically toggle status
-                        driverCtrl.driverStatus.value = !isOnline;
-
-                        // Update socket & location immediately
                         final socketCtrl = Get.find<SocketController>();
                         final locationCtrl = Get.find<LocationController>();
 
-                        if (driverCtrl.driverStatus.value) {
+                        final newStatus = !driverCtrl.driverStatus.value;
+
+                        // Update UI immediately
+                        driverCtrl.driverStatus.value = newStatus;
+
+                        // Sync socket & location
+                        if (newStatus) {
                           socketCtrl.goOnline();
                           locationCtrl.startLocationStream();
                         } else {

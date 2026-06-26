@@ -57,7 +57,14 @@ class _EditProfileState extends State<EditProfile> {
   }
 
   DashBoardApis editprofileController = Get.put(DashBoardApis());
-
+@override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    fullNameController.text = editprofileController.driverName.value;
+    mobileNumberController.text = editprofileController.driverPhone.value;
+    emailController.text = editprofileController.driverEmail.value;
+  }
   @override
   Widget build(BuildContext context) {
     double w = MediaQuery.of(context).size.width;

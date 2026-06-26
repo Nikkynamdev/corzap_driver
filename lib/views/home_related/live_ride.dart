@@ -2,6 +2,7 @@ import 'package:corezap_driver/apis/ride_apis.dart';
 import 'package:corezap_driver/controller/controllers.dart';
 import 'package:corezap_driver/controller/ride_data_controller.dart';
 import 'package:corezap_driver/controller/stepper_controller.dart';
+import 'package:corezap_driver/session/session_manager.dart';
 import 'package:corezap_driver/utilities/app_buttons.dart';
 import 'package:corezap_driver/utilities/bottom_Sheets/custom_bottom_sheets.dart';
 import 'package:corezap_driver/utilities/colors.dart';
@@ -39,6 +40,7 @@ class _LiveRideState extends State<LiveRide> {
   Controllers cancelRideController = Get.find<Controllers>();
   RideApisController rideAccept = Get.put(RideApisController());
   DashBoardApis vehicleid = Get.find<DashBoardApis>();
+
   // pickup drop time
   // List detailsAbout = ["Pick up", "Drop", "Time"];
   // List details = ["11Km", "4 km", "10 min"];
@@ -103,318 +105,325 @@ class _LiveRideState extends State<LiveRide> {
     //   });
     return Scaffold(
       backgroundColor: AppColors.white,
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: w * .04, vertical: w * .04),
-          child: Obx(
-            () => Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(height: w * .05),
-                Container(
-                      width: w,
-                      height: w * 0.40,
-                      decoration: BoxDecoration(
-                        color: AppColors.white,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.grey.withOpacity(0.2),
-                            spreadRadius: 2,
-                            blurRadius: 3,
-                            // changes position of shadow
-                          ),
-                        ],
-                        borderRadius: BorderRadius.circular(w * 0.03),
-                      ),
-                      child: Padding(
-                        padding: EdgeInsets.only(left: w * 0.04),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.currency_rupee,
-                                  color: AppColors.green,
-                                  size: w * .063,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                                AppFonts.textPoppins(
-                                  context,
-                                  // "100.0",
-                                  "${data['totalFare']}",
-                                  w * 0.08,
-                                  FontWeight.bold,
-                                  AppColors.green,
-                                  TextAlign.center,
-                                  TextOverflow.visible,
-                                ),
-                              ],
+      body: SingleChildScrollView(
+        child: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: w * .04, vertical: w * .04),
+            child: Obx(
+              () => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(height: w * .05),
+                  Container(
+                        width: w,
+                        height: w * 0.40,
+                        decoration: BoxDecoration(
+                          color: AppColors.white,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.grey.withOpacity(0.2),
+                              spreadRadius: 2,
+                              blurRadius: 3,
+                              // changes position of shadow
                             ),
-
-                            AppFonts.textPoppins(
-                              context,
-                              //  "30, August, 2025",
-                              currentDate,
-                              w * 0.03,
-                              FontWeight.w500,
-                              AppColors.black,
-                              TextAlign.center,
-                              TextOverflow.visible,
+                          ],
+                          borderRadius: BorderRadius.circular(w * 0.03),
+                        ),
+                        child: Padding(
+                          padding: EdgeInsets.only(left: w * 0.04),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.currency_rupee,
+                                    color: AppColors.green,
+                                    size: w * .063,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                  AppFonts.textPoppins(
+                                    context,
+                                    // "100.0",
+                                    "${data['totalFare']}",
+                                    w * 0.08,
+                                    FontWeight.bold,
+                                    AppColors.green,
+                                    TextAlign.center,
+                                    TextOverflow.visible,
+                                  ),
+                                ],
+                              ),
+        
+                              AppFonts.textPoppins(
+                                context,
+                                //  "30, August, 2025",
+                                currentDate,
+                                w * 0.03,
+                                FontWeight.w500,
+                                AppColors.black,
+                                TextAlign.center,
+                                TextOverflow.visible,
+                              ),
+                            ],
+                          ),
+                        ),
+                      )
+                      .animate()
+                      .fade(duration: 820.ms, curve: Curves.easeInOut)
+                      .scale(
+                        begin: const Offset(0.95, 0.95),
+                        end: const Offset(1, 1),
+                      ),
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: w * .04),
+                    child:
+                        Container(
+                              width: w,
+                              height: w * 0.28,
+                              decoration: BoxDecoration(
+                                color: AppColors.white,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.grey.withOpacity(0.2),
+                                    spreadRadius: 2,
+                                    blurRadius: 3,
+                                    // changes position of shadow
+                                  ),
+                                ],
+                                borderRadius: BorderRadius.circular(w * 0.03),
+                              ),
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: w * .04,
+                                  vertical: w * .04,
+                                ),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: List.generate(3, (index) {
+                                    return Row(
+                                      children: [
+                                        Container(
+                                          width: w * .25,
+                                          color: AppColors.white,
+                                          child: Column(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.center,
+                                            children: [
+                                              AppFonts.textPoppins(
+                                                context,
+                                                detailsAbout[index],
+                                                w * 0.035,
+                                                FontWeight.w600,
+                                                AppColors.mediumGray,
+                                                TextAlign.center,
+                                                TextOverflow.visible,
+                                              ),
+        
+                                              AppFonts.textPoppins(
+                                                context,
+                                                details[index],
+                                                w * 0.035,
+                                                FontWeight.bold,
+                                                AppColors.black,
+                                                TextAlign.center,
+                                                TextOverflow.visible,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+        
+                                        index < 2
+                                            ? VerticalDivider(
+                                                color: AppColors.mediumGray,
+                                                thickness: 1,
+                                                // width: w * .1,
+                                              )
+                                            : SizedBox(),
+                                      ],
+                                    );
+                                  }),
+                                ),
+                              ),
+                            )
+                            .animate()
+                            .fade(duration: 820.ms, curve: Curves.easeInOut)
+                            .scale(
+                              begin: const Offset(0.95, 0.95),
+                              end: const Offset(1, 1),
+                            ),
+                  ),
+                  AppFonts.textPoppins(
+                    context,
+                    "Location",
+                    w * 0.035,
+                    FontWeight.w500,
+                    AppColors.black,
+                    TextAlign.left,
+                    TextOverflow.visible,
+                  ),
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: w * .03),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Column(
+                          children: [
+                            CustomImages.images(
+                              "assets/icons/greenDot.png",
+                              w * .05,
+                              w * .05,
+                            ),
+                            SizedBox(
+                              height: w * .1,
+                              child: DottedLine(
+                                direction: Axis.vertical,
+                                lineLength: double.infinity,
+                                dashLength: 4,
+                                dashColor: AppColors.green,
+                              ),
+                            ),
+                            CustomImages.images(
+                              "assets/icons/redDot.png",
+                              w * .05,
+                              w * .05,
                             ),
                           ],
                         ),
-                      ),
-                    )
-                    .animate()
-                    .fade(duration: 820.ms, curve: Curves.easeInOut)
-                    .scale(
-                      begin: const Offset(0.95, 0.95),
-                      end: const Offset(1, 1),
+                        SizedBox(width: w * .01),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            AppFonts.textPoppins(
+                              context,
+                              "Pickup",
+                              w * 0.035,
+                              FontWeight.w500,
+                              AppColors.mediumGray,
+                              TextAlign.left,
+                              TextOverflow.visible,
+                            ),
+                            SizedBox(
+                              width: w * .85,
+                              // color: Colors.amber,
+                              child: AppFonts.textPoppins(
+                                context,
+                                "${data['startLocation']?['address']}",
+                                w * 0.039,
+                                FontWeight.w500,
+                                AppColors.black,
+                                TextAlign.left,
+                                TextOverflow.ellipsis,
+                              ),
+                            ),
+                            SizedBox(height: w * .048),
+                            AppFonts.textPoppins(
+                              context,
+                              "Drop",
+                              w * 0.035,
+                              FontWeight.w500,
+                              AppColors.mediumGray,
+                              TextAlign.left,
+                              TextOverflow.visible,
+                            ),
+                            SizedBox(
+                              width: w * .85,
+                              //  color: Colors.amber,
+                              child: AppFonts.textPoppins(
+                                context,
+                                "${data['endLocation']?['address']}",
+                                w * 0.039,
+                                FontWeight.w500,
+                                AppColors.black,
+                                TextAlign.left,
+                                TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
-                Padding(
-                  padding: EdgeInsets.symmetric(vertical: w * .04),
-                  child:
-                      Container(
-                            width: w,
-                            height: w * 0.28,
-                            decoration: BoxDecoration(
-                              color: AppColors.white,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.grey.withOpacity(0.2),
-                                  spreadRadius: 2,
-                                  blurRadius: 3,
-                                  // changes position of shadow
-                                ),
-                              ],
-                              borderRadius: BorderRadius.circular(w * 0.03),
-                            ),
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: w * .04,
-                                vertical: w * .04,
-                              ),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: List.generate(3, (index) {
-                                  return Row(
-                                    children: [
-                                      Container(
-                                        width: w * .25,
-                                        color: AppColors.white,
-                                        child: Column(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.center,
-                                          children: [
-                                            AppFonts.textPoppins(
-                                              context,
-                                              detailsAbout[index],
-                                              w * 0.035,
-                                              FontWeight.w600,
-                                              AppColors.mediumGray,
-                                              TextAlign.center,
-                                              TextOverflow.visible,
-                                            ),
-
-                                            AppFonts.textPoppins(
-                                              context,
-                                              details[index],
-                                              w * 0.035,
-                                              FontWeight.bold,
-                                              AppColors.black,
-                                              TextAlign.center,
-                                              TextOverflow.visible,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-
-                                      index < 2
-                                          ? VerticalDivider(
-                                              color: AppColors.mediumGray,
-                                              thickness: 1,
-                                              // width: w * .1,
-                                            )
-                                          : SizedBox(),
-                                    ],
-                                  );
-                                }),
-                              ),
-                            ),
-                          )
-                          .animate()
-                          .fade(duration: 820.ms, curve: Curves.easeInOut)
-                          .scale(
-                            begin: const Offset(0.95, 0.95),
-                            end: const Offset(1, 1),
-                          ),
-                ),
-                AppFonts.textPoppins(
-                  context,
-                  "Location",
-                  w * 0.035,
-                  FontWeight.w500,
-                  AppColors.black,
-                  TextAlign.left,
-                  TextOverflow.visible,
-                ),
-                Padding(
-                  padding: EdgeInsets.symmetric(vertical: w * .03),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Column(
-                        children: [
-                          CustomImages.images(
-                            "assets/icons/greenDot.png",
-                            w * .05,
-                            w * .05,
-                          ),
-                          SizedBox(
-                            height: w * .1,
-                            child: DottedLine(
-                              direction: Axis.vertical,
-                              lineLength: double.infinity,
-                              dashLength: 4,
-                              dashColor: AppColors.green,
-                            ),
-                          ),
-                          CustomImages.images(
-                            "assets/icons/redDot.png",
-                            w * .05,
-                            w * .05,
-                          ),
-                        ],
-                      ),
-                      SizedBox(width: w * .01),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          AppFonts.textPoppins(
-                            context,
-                            "Pickup",
-                            w * 0.035,
-                            FontWeight.w500,
-                            AppColors.mediumGray,
-                            TextAlign.left,
-                            TextOverflow.visible,
-                          ),
-                          SizedBox(
-                            width: w * .85,
-                            // color: Colors.amber,
-                            child: AppFonts.textPoppins(
-                              context,
-                              "${data['startLocation']?['address']}",
-                              w * 0.039,
-                              FontWeight.w500,
-                              AppColors.black,
-                              TextAlign.left,
-                              TextOverflow.ellipsis,
-                            ),
-                          ),
-                          SizedBox(height: w * .048),
-                          AppFonts.textPoppins(
-                            context,
-                            "Drop",
-                            w * 0.035,
-                            FontWeight.w500,
-                            AppColors.mediumGray,
-                            TextAlign.left,
-                            TextOverflow.visible,
-                          ),
-                          SizedBox(
-                            width: w * .85,
-                            //  color: Colors.amber,
-                            child: AppFonts.textPoppins(
-                              context,
-                              "${data['endLocation']?['address']}",
-                              w * 0.039,
-                              FontWeight.w500,
-                              AppColors.black,
-                              TextAlign.left,
-                              TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
                   ),
-                ),
-                //? timer for except ride
-                Center(child: CircularTimer(size: w * .5)),
-                Padding(
-                  padding: EdgeInsets.symmetric(vertical: w * .05),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      AppButtons.outlined(
-                        width: w * .43,
-                        context: context,
-                        text: "Cancel",
-                        onClicked: () {
-                          CustomBottomSheets().cancelRide(context);
-
-                          // CustomNavigator.push(
-                          //   context,
-                          //   LiveRide(),
-                          //   transition: TransitionType.fade,
-                          // );
-                        },
-                        isFullWidth: false,
-                        backgroundColor: AppColors.lightGray,
-                        textColor: AppColors.mediumGray,
-                        borderColor: Colors.transparent,
-                        fontSize: w * .045,
-                        height: w * .140,
-                        radius: 30,
-                      ),
-                      AppButtons.outlined(
-                        width: w * .43,
-                        context: context,
-                        text: "Accept",
-                        onClicked: () async {
-                          stepperController.resetSteps();
-                          // stepperController.activeStep.value = 1;
-                          await rideAccept.AcceptRide(
-                            vehicleId: vehicleid.vehicleId.value,
-                            orderStatus: "Accepted", orderId: rideCtrl.rideId.value,
-                          );
-                          if (rideAccept.RideAcceptStatus.value == true) {
-                            CustomNavigator.push(
-                              context,
-
-                              ArrivingClient(),
-                              transition: TransitionType.slideLeft,
+                  //? timer for except ride
+                  Center(child: CircularTimer(size: w * .5)),
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: w * .05),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        AppButtons.outlined(
+                          width: w * .43,
+                          context: context,
+                          text: "Cancel",
+                          onClicked: () {
+                            CustomBottomSheets().cancelRide(context);
+        
+                            // CustomNavigator.push(
+                            //   context,
+                            //   LiveRide(),
+                            //   transition: TransitionType.fade,
+                            // );
+                          },
+                          isFullWidth: false,
+                          backgroundColor: AppColors.lightGray,
+                          textColor: AppColors.mediumGray,
+                          borderColor: Colors.transparent,
+                          fontSize: w * .045,
+                          height: w * .140,
+                          radius: 30,
+                        ),
+                        AppButtons.outlined(
+                          width: w * .43,
+                          context: context,
+                          text: "Accept",
+                          onClicked: () async {
+                            stepperController.resetSteps();
+                            // stepperController.activeStep.value = 1;
+        
+                            await rideAccept.AcceptRide(
+                              vehicleId: SessionManager.getVehicleType().toString(),
+                              orderStatus: "Accepted",
+                              orderId: rideCtrl.rideId.value,
                             );
-                          } else {
-
-print("rodeeeeee${rideAccept.RideAcceptMessage.value}");
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(backgroundColor: AppColors.primaryRed,
-                                content: CustomText(
-                                  text: rideAccept.RideAcceptMessage.value,textColor: Colors.white,
+                            if (rideAccept.RideAcceptStatus.value == true) {
+                              CustomNavigator.push(
+                                context,
+        
+                                ArrivingClient(),
+                                transition: TransitionType.slideLeft,
+                              );
+                            } else {
+                              print(
+                                "rodeeeeee${rideAccept.RideAcceptMessage.value}",
+                              );
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  backgroundColor: AppColors.primaryRed,
+                                  content: CustomText(
+                                    text: rideAccept.RideAcceptMessage.value,
+                                    textColor: Colors.white,
+                                  ),
                                 ),
-                              ),
-                            );
-                          }
-                        },
-                        isFullWidth: false,
-                        backgroundColor: ColorsList.mainButtonColor,
-                        textColor: ColorsList.mainButtonTextColor,
-                        fontSize: w * .045,
-                        height: w * .140,
-                        radius: 30.0,
-                      ),
-                    ],
+                              );
+                            }
+                          },
+                          isFullWidth: false,
+                          backgroundColor: ColorsList.mainButtonColor,
+                          textColor: ColorsList.mainButtonTextColor,
+                          fontSize: w * .045,
+                          height: w * .140,
+                          radius: 30.0,
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

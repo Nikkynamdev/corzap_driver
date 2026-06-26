@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:corezap_driver/controller/controllers.dart';
 import 'package:corezap_driver/controller/stepper_controller.dart';
+import 'package:corezap_driver/session/session_manager.dart';
 import 'package:corezap_driver/utilities/app_buttons.dart';
 import 'package:corezap_driver/utilities/colors.dart';
 import 'package:corezap_driver/utilities/colors/colors_list.dart';
@@ -205,6 +206,7 @@ class _ArrivingClientState extends State<ArrivingClient> {
   final MapController mapCtrl = Get.put(MapController());
 
   Widget build(BuildContext context) {
+    var data = rideCtrl.rideData;
     double w = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: ColorsList.scaffoldColor,
@@ -255,6 +257,7 @@ class _ArrivingClientState extends State<ArrivingClient> {
                   ),
                   SizedBox(height: w * .02),
                   LocationInputTextfield(
+                    address: TextEditingController(text: data['startLocation']?['address']),
                     onPressed: () {},
                     preffixImage: "assets/icons/redDot.png",
                     //  preffixhorizontalPadding: w * .02,
@@ -407,7 +410,7 @@ class _ArrivingClientState extends State<ArrivingClient> {
                                   ),
                                   SizedBox(width: w * .03),
                                   CustomText(
-                                    text: "Amaan Shaikh ", // 1,2,3,4
+                                    text: "${data['riderName']}", // 1,2,3,4
                                     textColor: ColorsList.titleTextColor,
                                     textFontSize: w * .046,
                                     textFontWeight: FontWeight.w400,
@@ -574,7 +577,7 @@ class _ArrivingClientState extends State<ArrivingClient> {
                 onClicked: () async {
                   if (stepperController.activeStep.value == 1) {
                     await ArriveClient.AcceptRide(
-                      vehicleId: vehicleid.vehicleId.value,
+                      vehicleId: SessionManager.getVehicleType().toString(),
                       orderStatus: "Arriving",
                       orderId: rideCtrl.rideId.value,
                     );
@@ -597,7 +600,7 @@ class _ArrivingClientState extends State<ArrivingClient> {
                     }
                   } else if (stepperController.activeStep.value == 2) {
                     ArriveClient.AcceptRide(
-                      vehicleId: vehicleid.vehicleId.value,
+                      vehicleId:SessionManager.getVehicleType().toString(),
                       orderStatus: "Progress",
                       orderId: rideCtrl.rideId.value,
                     );
@@ -616,7 +619,7 @@ class _ArrivingClientState extends State<ArrivingClient> {
                   } else if (stepperController.activeStep.value == 3) {
                     ArriveClient.AcceptRide(
                       orderId: rideCtrl.rideId.value,
-                      vehicleId: vehicleid.vehicleId.value,
+                      vehicleId: SessionManager.getVehicleType().toString(),
                       orderStatus: "Completed",
                     );
                     if (ArriveClient.RideAcceptStatus.value == true) {

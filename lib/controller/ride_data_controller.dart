@@ -16,7 +16,7 @@ class RideDataController extends GetxController {
       print("✅ Ride ID saved in memory → ${rideId.value}");
     }
 
-    print("🚗 FULL RIDE DATA → $rideData");
+    print(" SERVER EVENT → $rideData");
   }
 
   // Clear ride

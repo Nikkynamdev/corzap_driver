@@ -111,7 +111,11 @@ class PopUps {
                               transition: TransitionType.slideLeft,
                             );
                           } else {
-                            Navigator.pop(context);
+                            CustomNavigator.push(
+                              context,
+                              BottomnavmainScreen(),
+                              transition: TransitionType.slideLeft,
+                            );
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 backgroundColor: AppColors.primaryRed,

@@ -48,7 +48,7 @@ print("vehicleiddddddd${vehicleId}");
       );
 
       print("📩 Accept Ride Response: ${response.body}");
-
+      print("📩 Accept Ride Response: ${vehicleId}");
       if (response.statusCode == 200) {
         final jsonData = jsonDecode(response.body);
         RideAcceptStatus.value = jsonData['success'];
@@ -145,12 +145,12 @@ print("vehicleiddddddd${vehicleId}");
         final jsonData = jsonDecode(response.body);
         RideDeclinetStatus.value = jsonData['success'];
         RideDeclinetMessage.value = jsonData['message'];
-        print("✅ Decline ride success: $jsonData");
+        print("✅ Decline ride success: ${RideDeclinetStatus.value}");
       } else {
         final jsonData = jsonDecode(response.body);
         RideDeclinetStatus.value = jsonData['success'];
         RideDeclinetMessage.value = jsonData['message'];
-        print("❌ Decline ride failed: ${response.statusCode}");
+        print("❌ Decline ride failed: ${RideDeclinetStatus.value}");
         print("Message: ${response.body}");
       }
     } catch (e) {

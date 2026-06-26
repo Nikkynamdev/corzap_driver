@@ -359,7 +359,7 @@ import 'package:location/location.dart' as loc; // ADD THIS
 // }
 //nnnnnnnnnnnnnnnnnnnnnnnnn
 class LocationController extends GetxController {
-  final SocketController socketController = Get.find<SocketController>();
+  final SocketController socketController = Get.put(SocketController());
 
   RxDouble latitude = 0.0.obs;
   RxDouble longitude = 0.0.obs;
@@ -378,28 +378,22 @@ class LocationController extends GetxController {
 
     print("📡 Location stream started");
 
-    _stream =
-        Geolocator.getPositionStream(
-              locationSettings: const LocationSettings(
-                accuracy: LocationAccuracy.high,
-                distanceFilter: 10,
-              ),
-            ) // LocationController.dart
-            .listen((pos) {
-              latitude.value = pos.latitude;
-              longitude.value = pos.longitude;
+    _stream = Geolocator.getPositionStream(
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.high,
+        distanceFilter: 10,
+      ),
+    ).listen((pos) {
+      latitude.value = pos.latitude;
+      longitude.value = pos.longitude;
 
-              socketController.updateDriverLocation(
-                pos.latitude,
-                pos.longitude,
-              );
+      // ✅ Update SocketController's location
+      socketController.currentLatitude.value = pos.latitude;
+      socketController.currentLongitude.value = pos.longitude;
 
-              // Pehli baar location aayi aur driver online hai → ek baar aur online event bhejo
-              if (socketController.isDriverOnline.value) {
-                socketController
-                    .goOnline(); // Safe hai, duplicate check hai andar
-              }
-            });
+      // Send location update
+      socketController.sendLocationToServer(pos.latitude, pos.longitude);
+    });
   }
 
   void stopLocationStream() {
@@ -408,16 +402,13 @@ class LocationController extends GetxController {
   }
 
   Future<bool> _handlePermission() async {
-    // STEP 1 → Check if device GPS is ON
     bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
 
     if (!serviceEnabled) {
-      // 🔥 AUTO OPEN SYSTEM POPUP
       await Geolocator.openLocationSettings();
       return false;
     }
 
-    // STEP 2 → Check app permissions
     LocationPermission permission = await Geolocator.checkPermission();
 
     if (permission == LocationPermission.denied) {
@@ -428,7 +419,6 @@ class LocationController extends GetxController {
     }
 
     if (permission == LocationPermission.deniedForever) {
-      // Force open app settings
       await Geolocator.openAppSettings();
       return false;
     }

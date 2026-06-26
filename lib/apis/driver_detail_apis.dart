@@ -18,11 +18,11 @@ class DashBoardApis extends GetxController {
   RxBool loading = false.obs;
 
   // Reactive variables for driver profile
-  var driverName = ''.obs;
-  var driverPhone = ''.obs;
-  var driverEmail = ''.obs;
-  var driverImage = ''.obs;
-  var driverId = ''.obs;
+  RxString driverName = ''.obs;
+  RxString driverPhone = ''.obs;
+  RxString driverEmail = ''.obs;
+  RxString driverImage = ''.obs;
+  RxString driverId = ''.obs;
 
   RxBool updateSuccess = false.obs;
   RxString message = ''.obs;
@@ -135,7 +135,7 @@ class DashBoardApis extends GetxController {
       // ✅ FORM DATA FIELDS
       request.fields.addAll({
         "name": name,
-        "vehicleId": vehicleId.toString(),
+        "vehicleId":SessionManager.getVehicleType().toString(),
         "image":rcImage!.path
       });
 
@@ -333,12 +333,13 @@ class DashBoardApis extends GetxController {
       print("🔹 Status Code: ${response.statusCode}");
       print("🔹 Response Bodyvehicleeeeee: $responseBody");
 
-      if (response.statusCode == 200) {
+      if (response.statusCode == 201) {
         final jsonData = jsonDecode(responseBody);
         if (jsonData['success'] == true) {
           checkvehicle.value = true;
-          vehiclemessage.value = jsonData['success'];
-          print("✅ Vehicle created successfully!");
+          checkvehicle.value = jsonData['success'];
+          SessionManager.saveVehicleType(  jsonData['vehicle'][0]['vehicleType'].toString(),);
+          print("✅ Vehicle created successfully!${await SessionManager.getVehicleType().toString()}");
         } else {
           print("⚠️ API returned failure: $jsonData");
         }
